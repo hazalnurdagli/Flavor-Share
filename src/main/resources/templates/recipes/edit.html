@@ -8,15 +8,31 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
 <body>
+<header class="app-navbar">
+    <nav class="container app-nav">
+        <a class="brand-mark" th:href="@{/recipes}">
+            <span class="brand-icon">F</span>
+            <span>FlavorShare</span>
+        </a>
+        <div class="nav-links">
+            <a class="nav-link" th:href="@{/recipes}">Recipes</a>
+            <a class="nav-link" sec:authorize="isAuthenticated()" th:href="@{/recipes/new}">Create</a>
+            <a class="nav-link" sec:authorize="isAuthenticated()" th:href="@{/users/me}">Profile</a>
+        </div>
+        <div class="nav-actions">
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Logout</button>
+            </form>
+        </div>
+    </nav>
+</header>
 <main class="container py-4">
     <div class="page-header">
         <div>
             <a class="back-link" th:href="@{/recipes/{id}(id=${recipe.id})}">Back to recipe</a>
             <h1 class="h2 mb-0">Edit Recipe</h1>
+            <p class="page-subtitle mb-0">Polish the details before serving it up.</p>
         </div>
-        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-            <button class="btn btn-outline-secondary" type="submit">Logout</button>
-        </form>
     </div>
 
     <form class="recipe-form" th:action="@{/recipes/update/{id}(id=${recipe.id})}" th:object="${recipe}" method="post"
@@ -24,16 +40,27 @@
         <div class="mb-3">
             <label class="form-label" for="title">Title</label>
             <input class="form-control" id="title" th:field="*{title}" required maxlength="150">
+            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">
+                Title error
+            </div>
         </div>
 
         <div class="mb-3">
             <label class="form-label" for="ingredients">Ingredients</label>
-            <textarea class="form-control" id="ingredients" th:field="*{ingredients}" rows="7" required></textarea>
+            <textarea class="form-control" id="ingredients" th:field="*{ingredients}" rows="7" required
+                      maxlength="5000"></textarea>
+            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('ingredients')}" th:errors="*{ingredients}">
+                Ingredients error
+            </div>
         </div>
 
         <div class="mb-3">
             <label class="form-label" for="instructions">Instructions</label>
-            <textarea class="form-control" id="instructions" th:field="*{instructions}" rows="8" required></textarea>
+            <textarea class="form-control" id="instructions" th:field="*{instructions}" rows="8" required
+                      maxlength="8000"></textarea>
+            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}">
+                Instructions error
+            </div>
         </div>
 
         <div class="current-image mb-3" th:if="${recipe.imageData != null}">
@@ -43,7 +70,10 @@
 
         <div class="mb-4">
             <label class="form-label" for="imageFile">Replace Image</label>
-            <input class="form-control" id="imageFile" type="file" name="imageFile" accept="image/*">
+            <div class="file-drop">
+                <input class="form-control" id="imageFile" type="file" name="imageFile" accept="image/*">
+                <span>Upload a new image only if you want to refresh the card.</span>
+            </div>
             <div class="form-text">Leave empty to keep the current image.</div>
         </div>
 

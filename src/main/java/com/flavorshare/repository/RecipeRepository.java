@@ -8,4 +8,6 @@ import java.util.List;
 public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
     List<Recipe> findByTitleContainingIgnoreCaseOrIngredientsContainingIgnoreCase(String title, String ingredients);
+
+    List<Recipe> findByOwnerIdOrderByUpdatedAtDesc(Long ownerId);
 }

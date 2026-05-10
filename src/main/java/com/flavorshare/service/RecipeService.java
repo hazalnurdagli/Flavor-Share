@@ -20,4 +20,6 @@ public interface RecipeService {
     Recipe getRecipeForEdit(Long id, String username);
 
     List<Recipe> searchRecipes(String keyword);
+
+    List<Recipe> getRecipesByOwnerId(Long ownerId);
 }

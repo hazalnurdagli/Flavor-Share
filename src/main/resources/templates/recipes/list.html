@@ -8,19 +8,43 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
 <body>
-<main class="container py-4">
-    <div class="page-header">
-        <div>
-            <p class="text-uppercase text-muted small mb-1">FlavorShare</p>
-            <h1 class="h2 mb-0">Recipes</h1>
+<header class="app-navbar">
+    <nav class="container app-nav">
+        <a class="brand-mark" th:href="@{/recipes}">
+            <span class="brand-icon">F</span>
+            <span>FlavorShare</span>
+        </a>
+        <div class="nav-links">
+            <a class="nav-link active" th:href="@{/recipes}">Recipes</a>
+            <a class="nav-link" sec:authorize="isAuthenticated()" th:href="@{/recipes/new}">Create</a>
+            <a class="nav-link" sec:authorize="isAuthenticated()" th:href="@{/users/me}">Profile</a>
         </div>
-        <div class="button-row">
-            <a class="btn btn-outline-secondary" sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
-            <a class="btn btn-outline-secondary" sec:authorize="!isAuthenticated()" th:href="@{/register}">Register</a>
+        <div class="nav-actions">
+            <a class="btn btn-outline-secondary btn-sm" sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+            <a class="btn btn-primary btn-sm" sec:authorize="!isAuthenticated()" th:href="@{/register}">Join</a>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                <button class="btn btn-outline-secondary" type="submit">Logout</button>
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Logout</button>
             </form>
-            <a class="btn btn-primary" sec:authorize="isAuthenticated()" th:href="@{/recipes/new}">Add Recipe</a>
+        </div>
+    </nav>
+</header>
+<main class="container py-4">
+    <div class="page-header home-hero">
+        <div class="hero-copy">
+            <p class="eyebrow mb-2">Colorful cooking, beautifully organized</p>
+            <h1 class="display-5 mb-0">Discover, save, and share recipes with flavor.</h1>
+            <p class="page-subtitle mb-0">A lively recipe workspace for home cooks who want bright ideas, beautiful cards, and kitchen notes that are easy to browse.</p>
+            <div class="hero-badges">
+                <span>Fresh ideas</span>
+                <span>Home favorites</span>
+                <span>Visual recipe cards</span>
+            </div>
+        </div>
+        <div class="hero-collage" aria-hidden="true">
+            <span class="collage-frame frame-tomato">Coral plates</span>
+            <span class="collage-frame frame-mint">Mint prep</span>
+            <span class="collage-frame frame-honey">Golden table</span>
+            <span class="collage-plate"></span>
         </div>
     </div>
 
@@ -32,6 +56,7 @@
     </form>
 
     <div th:if="${#lists.isEmpty(recipes)}" class="empty-state">
+        <span class="empty-icon">+</span>
         <h2 class="h5">No recipes found</h2>
         <p class="mb-3">Add a recipe or try another search term.</p>
         <a class="btn btn-primary" sec:authorize="isAuthenticated()" th:href="@{/recipes/new}">Add Recipe</a>
@@ -52,14 +77,26 @@
                 <p class="recipe-preview" th:text="${#strings.abbreviate(recipe.ingredients, 120)}">
                     Ingredients preview
                 </p>
-                <div class="recipe-actions">
-                    <a class="btn btn-sm btn-outline-primary" th:href="@{/recipes/{id}(id=${recipe.id})}">View</a>
-                    <a class="btn btn-sm btn-outline-secondary" sec:authorize="isAuthenticated()"
-                       th:if="${recipe.owner != null and recipe.owner.username == #authentication.name}"
-                       th:href="@{/recipes/edit/{id}(id=${recipe.id})}">Edit</a>
-                    <a class="btn btn-sm btn-outline-danger" th:href="@{/recipes/delete/{id}(id=${recipe.id})}"
-                       th:if="${recipe.owner != null and recipe.owner.username == #authentication.name}"
-                       sec:authorize="isAuthenticated()" onclick="return confirm('Delete this recipe?')">Delete</a>
+                <div class="recipe-card-footer">
+                    <a class="recipe-owner-card" th:if="${recipe.owner != null}" th:href="@{/users/{id}(id=${recipe.owner.id})}">
+                        <span class="recipe-owner-card-avatar">
+                            <img th:if="${recipe.owner.profilePhotoData != null}"
+                                 th:src="@{/users/{id}/profile-photo(id=${recipe.owner.id})}"
+                                 th:alt="${recipe.owner.username} + ' profile photo'">
+                            <span class="profile-avatar-placeholder" th:if="${recipe.owner.profilePhotoData == null}"
+                                  th:text="${#strings.substring(recipe.owner.username, 0, 1).toUpperCase()}">U</span>
+                        </span>
+                        <span class="recipe-owner-card-name" th:text="${recipe.owner.username}">username</span>
+                    </a>
+                    <div class="recipe-actions">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/recipes/{id}(id=${recipe.id})}">View</a>
+                        <a class="btn btn-sm btn-outline-secondary" sec:authorize="isAuthenticated()"
+                           th:if="${recipe.owner != null and recipe.owner.username == #authentication.name}"
+                           th:href="@{/recipes/edit/{id}(id=${recipe.id})}">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" th:href="@{/recipes/delete/{id}(id=${recipe.id})}"
+                           th:if="${recipe.owner != null and recipe.owner.username == #authentication.name}"
+                           sec:authorize="isAuthenticated()" onclick="return confirm('Delete this recipe?')">Delete</a>
+                    </div>
                 </div>
             </div>
         </article>

@@ -8,23 +8,40 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
 <body>
+<header class="app-navbar">
+    <nav class="container app-nav">
+        <a class="brand-mark" th:href="@{/recipes}">
+            <span class="brand-icon">F</span>
+            <span>FlavorShare</span>
+        </a>
+        <div class="nav-links">
+            <a class="nav-link" th:href="@{/recipes}">Recipes</a>
+            <a class="nav-link" sec:authorize="isAuthenticated()" th:href="@{/recipes/new}">Create</a>
+            <a class="nav-link" sec:authorize="isAuthenticated()" th:href="@{/users/me}">Profile</a>
+        </div>
+        <div class="nav-actions">
+            <a class="btn btn-outline-secondary btn-sm" sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+            <a class="btn btn-primary btn-sm" sec:authorize="!isAuthenticated()" th:href="@{/register}">Join</a>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Logout</button>
+            </form>
+        </div>
+    </nav>
+</header>
 <main class="container py-4">
     <div class="page-header">
         <div>
             <a class="back-link" th:href="@{/recipes}">Back to recipes</a>
             <h1 class="h2 mb-0" th:text="${recipe.title}">Recipe title</h1>
+            <p class="page-subtitle mb-0">Ingredients, instructions, and kitchen notes.</p>
         </div>
         <div class="button-row">
-            <a class="btn btn-outline-secondary" sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
             <a class="btn btn-outline-secondary" sec:authorize="isAuthenticated()"
                th:if="${recipe.owner != null and recipe.owner.username == #authentication.name}"
                th:href="@{/recipes/edit/{id}(id=${recipe.id})}">Edit</a>
             <a class="btn btn-outline-danger" th:href="@{/recipes/delete/{id}(id=${recipe.id})}"
                th:if="${recipe.owner != null and recipe.owner.username == #authentication.name}"
                sec:authorize="isAuthenticated()" onclick="return confirm('Delete this recipe?')">Delete</a>
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                <button class="btn btn-outline-secondary" type="submit">Logout</button>
-            </form>
         </div>
     </div>
 
@@ -33,17 +50,118 @@
             <img th:if="${recipe.imageData != null}" th:src="@{/recipes/image/{id}(id=${recipe.id},v=${recipe.updatedAt})}"
                  th:alt="${recipe.title}">
             <div th:if="${recipe.imageData == null}" class="image-placeholder large">No Image</div>
+            <a class="recipe-owner-avatar large" th:if="${recipe.owner != null}" th:href="@{/users/{id}(id=${recipe.owner.id})}">
+                <img th:if="${recipe.owner.profilePhotoData != null}"
+                     th:src="@{/users/{id}/profile-photo(id=${recipe.owner.id})}"
+                     th:alt="${recipe.owner.username} + ' profile photo'">
+                <span class="profile-avatar-placeholder" th:if="${recipe.owner.profilePhotoData == null}"
+                      th:text="${#strings.substring(recipe.owner.username, 0, 1).toUpperCase()}">U</span>
+            </a>
         </div>
 
         <div class="detail-content">
             <section>
+                <p class="section-kicker">What you need</p>
                 <h2 class="h4">Ingredients</h2>
                 <p class="preserve-lines" th:text="${recipe.ingredients}">Ingredients</p>
             </section>
             <section>
+                <p class="section-kicker">How to make it</p>
                 <h2 class="h4">Instructions</h2>
                 <p class="preserve-lines" th:text="${recipe.instructions}">Instructions</p>
             </section>
+        </div>
+    </section>
+
+    <section class="interaction-panel mt-4">
+        <div class="interaction-header">
+            <div>
+                <h2 class="h4 mb-1">Recipe Likes</h2>
+                <p class="text-muted mb-0">
+                    <span th:text="${likeCount}">0</span>
+                    <span th:text="${likeCount == 1 ? 'like' : 'likes'}">likes</span>
+                </p>
+            </div>
+            <form sec:authorize="isAuthenticated()" th:action="@{/recipes/{id}/like(id=${recipe.id})}" method="post">
+                <button class="btn btn-primary" type="submit"
+                        th:text="${likedByCurrentUser ? 'Unlike' : 'Like'}">Like</button>
+            </form>
+        </div>
+
+        <div class="alert alert-info mt-3 mb-0" sec:authorize="!isAuthenticated()">
+            Login to comment, reply or like this recipe.
+        </div>
+    </section>
+
+    <section class="interaction-panel mt-4">
+        <div class="interaction-header">
+            <h2 class="h4 mb-0">Comments</h2>
+            <span class="text-muted" th:text="${#lists.size(comments)} + ' total'">0 total</span>
+        </div>
+
+        <div th:if="${commentError}" class="alert alert-danger mt-3" th:text="${commentError}">Comment error</div>
+
+        <form class="comment-form mt-3" sec:authorize="isAuthenticated()"
+              th:action="@{/recipes/{id}/comments(id=${recipe.id})}" method="post">
+            <label class="form-label" for="commentContent">Add a comment</label>
+            <textarea class="form-control" id="commentContent" name="content" rows="3" required
+                      maxlength="1000"></textarea>
+            <div class="form-text">Maximum 1000 characters.</div>
+            <button class="btn btn-primary mt-2" type="submit">Post Comment</button>
+        </form>
+
+        <div class="comment-list mt-4" th:if="${!#lists.isEmpty(comments)}">
+            <article class="comment-item" th:each="comment : ${comments}">
+                <div class="comment-meta">
+                    <img class="profile-avatar" th:if="${comment.user.profilePhotoData != null}"
+                         th:src="@{/users/{id}/profile-photo(id=${comment.user.id})}"
+                         th:alt="${comment.user.username} + ' profile photo'">
+                    <span class="profile-avatar profile-avatar-placeholder"
+                          th:if="${comment.user.profilePhotoData == null}"
+                          th:text="${#strings.substring(comment.user.username, 0, 1).toUpperCase()}">U</span>
+                    <div>
+                        <a class="comment-author" th:href="@{/users/{id}(id=${comment.user.id})}">
+                            <strong th:text="${comment.user.username}">username</strong>
+                        </a>
+                        <span th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">date</span>
+                    </div>
+                </div>
+                <p class="preserve-lines mb-0" th:text="${comment.content}">Comment text</p>
+
+                <div class="reply-list" th:if="${!#lists.isEmpty(comment.replies)}">
+                    <div class="reply-item" th:each="reply : ${comment.replies}">
+                        <div class="comment-meta">
+                            <img class="profile-avatar" th:if="${reply.user.profilePhotoData != null}"
+                                 th:src="@{/users/{id}/profile-photo(id=${reply.user.id})}"
+                                 th:alt="${reply.user.username} + ' profile photo'">
+                            <span class="profile-avatar profile-avatar-placeholder"
+                                  th:if="${reply.user.profilePhotoData == null}"
+                                  th:text="${#strings.substring(reply.user.username, 0, 1).toUpperCase()}">U</span>
+                            <div>
+                                <a class="comment-author" th:href="@{/users/{id}(id=${reply.user.id})}">
+                                    <strong th:text="${reply.user.username}">username</strong>
+                                </a>
+                                <span th:text="${#temporals.format(reply.createdAt, 'yyyy-MM-dd HH:mm')}">date</span>
+                            </div>
+                        </div>
+                        <p class="preserve-lines mb-0" th:text="${reply.content}">Reply text</p>
+                    </div>
+                </div>
+
+                <form class="reply-form" sec:authorize="isAuthenticated()"
+                      th:action="@{/comments/{id}/replies(id=${comment.id})}" method="post">
+                    <input type="hidden" name="recipeId" th:value="${recipe.id}">
+                    <label class="form-label" th:for="${'replyContent-' + comment.id}">Reply</label>
+                    <textarea class="form-control" th:id="${'replyContent-' + comment.id}" name="content" rows="2"
+                              required maxlength="1000"></textarea>
+                    <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Post Reply</button>
+                </form>
+            </article>
+        </div>
+
+        <div class="empty-comments mt-4 mb-0" th:if="${#lists.isEmpty(comments)}">
+            <span class="empty-icon">+</span>
+            <p class="mb-0">No comments yet. Start the conversation with a kitchen note.</p>
         </div>
     </section>
 </main>

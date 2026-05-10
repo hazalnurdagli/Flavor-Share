@@ -35,6 +35,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public Recipe saveRecipe(Recipe recipe, MultipartFile imageFile, String username) {
+        normalizeRecipeText(recipe);
         recipe.setOwner(getUserByUsername(username));
         applyImageIfPresent(recipe, imageFile);
         return recipeRepository.save(recipe);
@@ -42,6 +43,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public Recipe updateRecipe(Long id, Recipe recipe, MultipartFile imageFile, String username) {
+        normalizeRecipeText(recipe);
         Recipe existingRecipe = getRecipeForEdit(id, username);
         existingRecipe.setTitle(recipe.getTitle());
         existingRecipe.setIngredients(recipe.getIngredients());
@@ -77,6 +79,11 @@ public class RecipeServiceImpl implements RecipeService {
         return recipeRepository.findByTitleContainingIgnoreCaseOrIngredientsContainingIgnoreCase(searchTerm, searchTerm);
     }
 
+    @Override
+    public List<Recipe> getRecipesByOwnerId(Long ownerId) {
+        return recipeRepository.findByOwnerIdOrderByUpdatedAtDesc(ownerId);
+    }
+
     private void applyImageIfPresent(Recipe recipe, MultipartFile imageFile) {
         if (imageFile == null || imageFile.isEmpty()) {
             return;
@@ -93,5 +100,15 @@ public class RecipeServiceImpl implements RecipeService {
     private User getUserByUsername(String username) {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new AccessDeniedException("Authenticated user could not be found."));
+    }
+
+    private void normalizeRecipeText(Recipe recipe) {
+        recipe.setTitle(trim(recipe.getTitle()));
+        recipe.setIngredients(trim(recipe.getIngredients()));
+        recipe.setInstructions(trim(recipe.getInstructions()));
+    }
+
+    private String trim(String value) {
+        return value == null ? null : value.trim();
     }
 }

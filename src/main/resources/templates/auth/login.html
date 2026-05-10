@@ -8,11 +8,26 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
 <body>
+<header class="app-navbar">
+    <nav class="container app-nav">
+        <a class="brand-mark" th:href="@{/recipes}">
+            <span class="brand-icon">F</span>
+            <span>FlavorShare</span>
+        </a>
+        <div class="nav-links">
+            <a class="nav-link" th:href="@{/recipes}">Recipes</a>
+        </div>
+        <div class="nav-actions">
+            <a class="btn btn-primary btn-sm" th:href="@{/register}">Join</a>
+        </div>
+    </nav>
+</header>
 <main class="container py-4 auth-page">
     <div class="page-header">
         <div>
             <a class="back-link" th:href="@{/recipes}">Back to recipes</a>
             <h1 class="h2 mb-0">Login</h1>
+            <p class="page-subtitle mb-0">Return to your saved kitchen.</p>
         </div>
     </div>
 

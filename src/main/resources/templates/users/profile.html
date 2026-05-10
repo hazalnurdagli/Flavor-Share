@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${(profileUser.displayName != null ? profileUser.displayName : profileUser.username)} + ' | FlavorShare'">Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+</head>
+<body>
+<header class="app-navbar">
+    <nav class="container app-nav">
+        <a class="brand-mark" th:href="@{/recipes}">
+            <span class="brand-icon">F</span>
+            <span>FlavorShare</span>
+        </a>
+        <div class="nav-links">
+            <a class="nav-link" th:href="@{/recipes}">Recipes</a>
+            <a class="nav-link" sec:authorize="isAuthenticated()" th:href="@{/recipes/new}">Create</a>
+            <a class="nav-link active" sec:authorize="isAuthenticated()" th:href="@{/users/me}">Profile</a>
+        </div>
+        <div class="nav-actions">
+            <a class="btn btn-outline-secondary btn-sm" sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Logout</button>
+            </form>
+        </div>
+    </nav>
+</header>
+<main class="container py-4">
+    <div class="page-header">
+        <div>
+            <a class="back-link" th:href="@{/recipes}">Back to recipes</a>
+            <h1 class="h2 mb-0" th:text="${profileUser.displayName != null ? profileUser.displayName : profileUser.username}">Profile</h1>
+            <p class="page-subtitle mb-0">A cozy recipe box from this kitchen.</p>
+        </div>
+        <div class="button-row">
+            <a class="btn btn-primary" th:if="${isOwnProfile}" th:href="@{/users/me/edit}">Edit Profile</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${profileSuccess}" th:text="${profileSuccess}"></div>
+
+    <section class="profile-hero">
+        <div class="profile-photo-wrap">
+            <img class="profile-photo-large" th:if="${profileUser.profilePhotoData != null}"
+                 th:src="@{/users/{id}/profile-photo(id=${profileUser.id})}"
+                 th:alt="${profileUser.username} + ' profile photo'">
+            <span class="profile-photo-large profile-avatar-placeholder" th:if="${profileUser.profilePhotoData == null}"
+                  th:text="${#strings.substring(profileUser.username, 0, 1).toUpperCase()}">U</span>
+        </div>
+        <div class="profile-summary">
+            <p class="profile-label mb-1">Kitchen profile</p>
+            <h2 class="h3 mb-1" th:text="${profileUser.displayName != null ? profileUser.displayName : profileUser.username}">Display name</h2>
+            <p class="profile-username mb-3" th:text="'@' + ${profileUser.username}">@username</p>
+            <p class="profile-bio preserve-lines mb-0" th:if="${profileUser.bio != null}" th:text="${profileUser.bio}">Bio</p>
+            <p class="profile-bio mb-0" th:if="${profileUser.bio == null}">This cook has not added kitchen notes yet.</p>
+        </div>
+        <div class="profile-stats">
+            <div>
+                <strong th:text="${#lists.size(recipes)}">0</strong>
+                <span th:text="${#lists.size(recipes) == 1 ? 'recipe' : 'recipes'}">recipes</span>
+            </div>
+            <div>
+                <strong th:text="${#temporals.format(profileUser.createdAt, 'MMM yyyy')}">May 2026</strong>
+                <span>joined</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-4">
+        <div class="section-heading">
+            <div>
+                <p class="profile-label mb-1">Recipe shelf</p>
+                <h2 class="h4 mb-0" th:text="|${profileUser.username}'s recipes|">User recipes</h2>
+            </div>
+            <a class="btn btn-outline-primary" th:if="${isOwnProfile}" th:href="@{/recipes/new}">Add Recipe</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(recipes)}" class="empty-state">
+            <span class="empty-icon">+</span>
+            <h2 class="h5">No recipes here yet</h2>
+            <p class="mb-3">This profile is waiting for its first delicious idea.</p>
+            <a class="btn btn-primary" th:if="${isOwnProfile}" th:href="@{/recipes/new}">Add Recipe</a>
+        </div>
+
+        <div class="recipe-grid" th:if="${!#lists.isEmpty(recipes)}">
+            <article class="recipe-card" th:each="recipe : ${recipes}">
+                <a class="recipe-image-link" th:href="@{/recipes/{id}(id=${recipe.id})}">
+                    <img th:if="${recipe.imageData != null}" th:src="@{/recipes/image/{id}(id=${recipe.id},v=${recipe.updatedAt})}"
+                         th:alt="${recipe.title}">
+                    <div th:if="${recipe.imageData == null}" class="image-placeholder">No Image</div>
+                </a>
+                <div class="recipe-card-body">
+                    <h2 class="h5">
+                        <a th:href="@{/recipes/{id}(id=${recipe.id})}" th:text="${recipe.title}">Recipe title</a>
+                    </h2>
+                    <p class="recipe-preview" th:text="${#strings.abbreviate(recipe.ingredients, 120)}">
+                        Ingredients preview
+                    </p>
+                    <div class="recipe-card-footer">
+                        <span class="recipe-date" th:text="'Updated ' + ${#temporals.format(recipe.updatedAt, 'MMM d, yyyy')}">Updated today</span>
+                        <div class="recipe-actions">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/recipes/{id}(id=${recipe.id})}">View</a>
+                            <a class="btn btn-sm btn-outline-secondary" th:if="${isOwnProfile}"
+                               th:href="@{/recipes/edit/{id}(id=${recipe.id})}">Edit</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>
