@@ -21,8 +21,7 @@ public class SecurityConfig {
 
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/h2-console/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/recipes", "/recipes/search", "/recipes/image/**",
+                        .requestMatchers("/css/**", "/images/**", "/h2-console/**").permitAll()                        .requestMatchers(HttpMethod.GET, "/", "/recipes", "/recipes/search", "/recipes/image/**",
                                 "/users/*/profile-photo", "/login", "/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/register").permitAll()
                         .requestMatchers(publicRecipeDetail, publicUserProfile).permitAll()

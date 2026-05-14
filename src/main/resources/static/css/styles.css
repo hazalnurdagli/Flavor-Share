@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap");
+
 :root {
     --surface: #fffdf8;
     --surface-soft: #fff3db;
@@ -107,14 +109,29 @@ a:hover {
     display: inline-flex;
     font-size: 1.05rem;
     font-weight: 900;
-    gap: 0.65rem;
+    gap: 0.25rem;
     letter-spacing: 0;
     min-width: 0;
     white-space: nowrap;
 }
 
+.brand-mark span {
+    font-family: "Baloo 2", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
 .brand-mark:hover {
     color: var(--brand-dark);
+}
+
+.brand-logo {
+    display: inline-block;
+    flex: 0 0 auto;
+    height: 48px;
+    object-fit: contain;
+    width: 72px;
 }
 
 .brand-icon {
@@ -347,7 +364,7 @@ textarea.form-control {
 
 .home-hero {
     align-items: stretch;
-    grid-template-columns: minmax(0, 1fr) auto minmax(210px, 300px);
+    grid-template-columns: minmax(0, 1fr);
     min-height: 270px;
     padding: 1.55rem;
 }
@@ -370,68 +387,6 @@ textarea.form-control {
     font-size: clamp(2rem, 5vw, 4rem);
     line-height: 0.98;
     max-width: 680px;
-}
-
-.hero-collage {
-    align-self: stretch;
-    min-height: 220px;
-    position: relative;
-    z-index: 1;
-}
-
-.collage-frame {
-    align-items: center;
-    background: var(--cream);
-    border: 8px solid #f6d399;
-    border-radius: 18px;
-    box-shadow: 0 16px 38px rgba(109, 70, 34, 0.18);
-    color: #7b3f27;
-    display: inline-flex;
-    font-size: 0.8rem;
-    font-weight: 850;
-    justify-content: center;
-    letter-spacing: 0.04em;
-    min-height: 82px;
-    padding: 0.7rem;
-    position: absolute;
-    text-align: center;
-    text-transform: uppercase;
-    width: 118px;
-}
-
-.frame-tomato {
-    background: linear-gradient(145deg, #fff4df, #f7b08c);
-    left: 8px;
-    top: 16px;
-    transform: rotate(-5deg);
-}
-
-.frame-mint {
-    background: linear-gradient(145deg, #f7fff8, #cce7d5);
-    right: 10px;
-    top: 48px;
-    transform: rotate(7deg);
-}
-
-.frame-honey {
-    background: linear-gradient(145deg, #fff7d9, #efbf55);
-    bottom: 18px;
-    left: 60px;
-    transform: rotate(3deg);
-}
-
-.collage-plate {
-    background:
-        radial-gradient(circle at center, #fff8e8 0 34%, transparent 35%),
-        conic-gradient(from 20deg, #c85058, #eeb43f, #7bb89a, #c85058);
-    border: 5px solid rgba(255, 253, 248, 0.95);
-    border-radius: 50%;
-    box-shadow: 0 14px 30px rgba(109, 70, 34, 0.14);
-    height: 68px;
-    position: absolute;
-    right: 76px;
-    top: 126px;
-    width: 68px;
 }
 
 .search-bar {
@@ -1136,10 +1091,6 @@ textarea.form-control {
         line-height: 1.04;
     }
 
-    .hero-collage {
-        display: none;
-    }
-
     .page-header .btn,
     .page-header .button-row,
     .interaction-header form {
@@ -1181,11 +1132,7 @@ textarea.form-control {
 
 @media (min-width: 769px) and (max-width: 991px) {
     .home-hero {
-        grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .hero-collage {
-        display: none;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -1230,5 +1177,10 @@ textarea.form-control {
 
     .profile-stats {
         grid-template-columns: 1fr;
+    }
+
+    .brand-logo {
+        height: 40px;
+        width: 60px;
     }
 }
